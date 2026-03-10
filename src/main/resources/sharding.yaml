@@ -1,0 +1,47 @@
+dataSources:
+  ds0:
+    dataSourceClassName: com.alibaba.druid.pool.DruidDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://15.236.109.46:3306/lsc_test?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=GMT%2B8&useTimezone=true
+    username: lynkmax
+    password: 3s6ql@Te1s9t
+    initial-size: 5
+    min-idle: 5
+    max-active: 50
+    max-wait: 60000
+    validation-query: SELECT 1
+
+rules:
+  - !SINGLE                          # <-- 新增：单表规则
+    tables:
+      - "*.*"                        # 所有未被其他规则覆盖的表，走单表直通
+    defaultDataSource: ds0           # 指定默认数据源
+  - !ENCRYPT
+    tables:
+      t_user:
+        columns:
+          id_card:
+            cipher:
+              name: id_card_cipher
+              encryptorName: id_card_encryptor
+      t_user_info:
+        columns:
+          info_json:
+            cipher:
+              name: info_json_cipher
+              encryptorName: json_field_encryptor
+    encryptors:
+      id_card_encryptor:
+        type: AES
+        props:
+          aes-key-value: 123456abc
+          digest-algorithm-name: MD5
+      json_field_encryptor:
+        type: JSON_FIELD
+        props:
+          aes-key-value: 123456abc
+          encrypt-field: idCard
+
+props:
+  # 日志显示 SQL
+  sql-show: true
